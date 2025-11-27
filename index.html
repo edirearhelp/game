@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edirear Offline Game</title>
+    
+    <!-- Favicon implementation -->
+    <link rel="icon" type="image/png" href="https://edirearhelp.github.io/game/Edirear.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://edirearhelp.github.io/game/Edirear.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://edirearhelp.github.io/game/Edirear.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://edirearhelp.github.io/game/Edirear.png">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(20, 20, 20, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 0, 0.2);
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #00ff00, #00cc00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .game-container {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #111, #222);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 3px solid rgba(0, 255, 0, 0.3);
+        }
+        
+        .game-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(to top, #333, #222);
+            z-index: 5;
+        }
+        
+        .ground-pattern {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            height: 10px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 20px,
+                rgba(0, 255, 0, 0.1) 20px,
+                rgba(0, 255, 0, 0.1) 40px
+            );
+        }
+        
+        .score-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff00;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: #00ff00;
+            padding: 30px 50px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            display: none;
+            border: 2px solid #00ff00;
+            width: 80%;
+            max-width: 400px;
+        }
+        
+        .game-over h2 {
+            color: #ff0033;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+        }
+        
+        .game-over p {
+            margin: 10px 0;
+            font-size: 1.2rem;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(to right, #00ff00, #00cc00);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 255, 0, 0.4);
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: rgba(0, 255, 0, 0.8);
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 10px;
+            z-index: 100;
+        }
+        
+        .night-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 30, 0.7);
+            z-index: 5;
+            display: none;
+        }
+        
+        .moon {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            width: 50px;
+            height: 50px;
+            background: #f1faee;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #f1faee;
+            z-index: 6;
+            display: none;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            z-index: 6;
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: rgba(0, 255, 0, 0.7);
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .dollar-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff00;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+        
+        .dollar-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translateY(-2px);
+        }
+        
+        .premium-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: #00ff00;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 300;
+            display: none;
+            border: 2px solid #00ff00;
+            width: 80%;
+            max-width: 500px;
+        }
+        
+        .premium-modal h2 {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        
+        .premium-modal p {
+            margin: 10px 0;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .close-modal {
+            background: linear-gradient(to right, #00ff00, #00cc00);
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 20px;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .close-modal:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 255, 0, 0.4);
+        }
+        
+        .jump-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff00;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+        
+        .jump-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translateY(-2px);
+        }
+        
+        .pause-btn {
+            position: absolute;
+            top: 20px;
+            right: 80px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff00;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+        
+        .pause-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translateY(-2px);
+        }
+        
+        .coin {
+            position: absolute;
+            z-index: 7;
+        }
+        
+        @keyframes run {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0); }
+        }
+        
+        @keyframes jump {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-120px); }
+            100% { transform: translateY(0); }
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .premium-achieved {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: #00ff00;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 400;
+            display: none;
+            border: 2px solid #00ff00;
+            width: 80%;
+            max-width: 500px;
+        }
+        
+        .premium-achieved h2 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        
+        .premium-achieved p {
+            margin: 10px 0;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .code-display {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 1.3rem;
+            border: 1px solid #00ff00;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1100px) {
+            .game-container {
+                width: 95vw;
+                height: 50vw;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                height: 60vw;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .score-container {
+                font-size: 1rem;
+                padding: 8px 15px;
+            }
+            
+            .instructions {
+                font-size: 0.9rem;
+                padding: 8px 12px;
+            }
+            
+            .jump-btn {
+                width: 70px;
+                height: 70px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .game-container {
+                height: 70vw;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .score-container {
+                font-size: 0.9rem;
+                padding: 6px 12px;
+            }
+            
+            .instructions {
+                font-size: 0.8rem;
+                padding: 6px 10px;
+            }
+            
+            .jump-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.2rem;
+            }
+            
+            .pause-btn, .dollar-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+            
+            .pause-btn {
+                right: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-gamepad"></i> Edirear Offline Game</h1>
+            <p>Jump over obstacles and collect coins!</p>
+        </div>
+        
+        <div class="game-area">
+            <div class="game-container">
+                <canvas class="game-canvas" width="1000" height="500"></canvas>
+                <div class="ground-pattern"></div>
+                <div class="ground"></div>
+                <div class="night-overlay"></div>
+                <div class="moon"></div>
+                <div class="score-container">
+                    <div>Score: <span id="score">0</span></div>
+                    <div>Coins: <span id="coins">0</span></div>
+                </div>
+                <div class="instructions">Press SPACE, UP ARROW or CLICK to jump</div>
+                <div class="game-over">
+                    <h2>Game Over</h2>
+                    <p>Your score: <span id="final-score">0</span></p>
+                    <p>Coins collected: <span id="final-coins">0</span></p>
+                    <p>High score: <span id="high-score">0</span></p>
+                    <button class="restart-btn"><i class="fas fa-redo"></i> Play Again</button>
+                </div>
+                
+                <div class="premium-achieved">
+                    <h2><i class="fas fa-crown"></i> CONGRATULATIONS!</h2>
+                    <p>You've achieved the highest score and unlocked Edirear Premium forever!</p>
+                    <p>Your private code is:</p>
+                    <div class="code-display">@231255544872732995</div>
+                    <p>Keep this code safe! If it's used by anyone else, it will be blocked.</p>
+                    <button class="close-modal">Continue</button>
+                </div>
+                
+                <button class="dollar-btn"><i class="fas fa-dollar-sign"></i></button>
+                <button class="pause-btn"><i class="fas fa-pause"></i></button>
+                <button class="jump-btn"><i class="fas fa-arrow-up"></i></button>
+            </div>
+        </div>
+        
+        <div class="premium-modal">
+            <h2><i class="fas fa-crown"></i> Edirear Premium</h2>
+            <p>If you achieve the highest score of <strong>562,910,401</strong>, you will get Edirear Premium forever!</p>
+            <p>Your private code will be displayed when you achieve this score.</p>
+            <p>Keep this code safe! If it's used by anyone else, it will be blocked.</p>
+            <button class="close-modal">Close</button>
+        </div>
+        
+        <div class="footer">
+            <p>Edirear Offline Game &copy; 2023 | No internet connection required</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.querySelector('.game-canvas');
+            const ctx = canvas.getContext('2d');
+            const scoreDisplay = document.getElementById('score');
+            const coinsDisplay = document.getElementById('coins');
+            const gameOverScreen = document.querySelector('.game-over');
+            const finalScore = document.getElementById('final-score');
+            const finalCoins = document.getElementById('final-coins');
+            const highScoreDisplay = document.getElementById('high-score');
+            const restartBtn = document.querySelector('.restart-btn');
+            const nightOverlay = document.querySelector('.night-overlay');
+            const moon = document.querySelector('.moon');
+            const jumpBtn = document.querySelector('.jump-btn');
+            const pauseBtn = document.querySelector('.pause-btn');
+            const dollarBtn = document.querySelector('.dollar-btn');
+            const premiumModal = document.querySelector('.premium-modal');
+            const premiumAchieved = document.querySelector('.premium-achieved');
+            const closeModal = document.querySelectorAll('.close-modal');
+            
+            // Game variables
+            let gameSpeed = 5;
+            let score = 0;
+            let coins = 0;
+            let highScore = localStorage.getItem('edirearHighScore') || 0;
+            let isJumping = false;
+            let isGameOver = false;
+            let isPaused = false;
+            let soundOn = true;
+            let jumpVelocity = 0;
+            let gravity = 0.5;
+            let dinoY = 0;
+            let obstacles = [];
+            let coinsArray = [];
+            let clouds = [];
+            let stars = [];
+            let isNight = false;
+            let gameFrame = 0;
+            let scoreInterval;
+            
+            // Initialize high score display
+            highScoreDisplay.textContent = highScore;
+            
+            // Create jump sound
+            const jumpSound = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==");
+            
+            // Dino jump function
+            function jump() {
+                if (!isJumping && !isGameOver && !isPaused) {
+                    isJumping = true;
+                    jumpVelocity = -15;
+                    
+                    if (soundOn) {
+                        jumpSound.play().catch(e => console.log("Audio play failed:", e));
+                    }
+                }
+            }
+            
+            // Create obstacles (cacti)
+            function createObstacle() {
+                const height = 50 + Math.random() * 50;
+                const type = Math.floor(Math.random() * 3);
+                
+                obstacles.push({
+                    x: canvas.width,
+                    y: canvas.height - 40 - height,
+                    width: 30,
+                    height: height,
+                    type: type,
+                    passed: false
+                });
+            }
+            
+            // Create coins
+            function createCoin() {
+                if (Math.random() < 0.3) { // 30% chance to create a coin
+                    coinsArray.push({
+                        x: canvas.width,
+                        y: canvas.height - 120 - Math.random() * 150,
+                        width: 25,
+                        height: 25,
+                        collected: false
+                    });
+                }
+            }
+            
+            // Create clouds
+            function createCloud() {
+                const size = 40 + Math.random() * 50;
+                clouds.push({
+                    x: canvas.width,
+                    y: 30 + Math.random() * 150,
+                    width: size,
+                    height: size / 2,
+                    speed: 1 + Math.random() * 2
+                });
+            }
+            
+            // Create stars for night mode
+            function createStars() {
+                stars = [];
+                for (let i = 0; i < 50; i++) {
+                    stars.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * (canvas.height - 100),
+                        size: 1 + Math.random() * 3
+                    });
+                }
+            }
+            
+            // Draw everything
+            function draw() {
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw sky
+                const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                if (isNight) {
+                    skyGradient.addColorStop(0, '#0a0a2a');
+                    skyGradient.addColorStop(1, '#1a1a4a');
+                } else {
+                    skyGradient.addColorStop(0, '#111');
+                    skyGradient.addColorStop(1, '#222');
+                }
+                ctx.fillStyle = skyGradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw stars
+                if (isNight) {
+                    ctx.fillStyle = 'rgba(0, 255, 0, 0.7)';
+                    stars.forEach(star => {
+                        ctx.beginPath();
+                        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+                
+                // Draw clouds
+                ctx.fillStyle = isNight ? 'rgba(0, 255, 0, 0.1)' : 'rgba(0, 255, 0, 0.05)';
+                clouds.forEach(cloud => {
+                    ctx.beginPath();
+                    ctx.ellipse(cloud.x, cloud.y, cloud.width, cloud.height, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                // Draw ground
+                ctx.fillStyle = '#333';
+                ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+                
+                // Draw ground pattern
+                ctx.strokeStyle = 'rgba(0, 255, 0, 0.2)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < canvas.width; i += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, canvas.height - 40);
+                    ctx.lineTo(i, canvas.height - 30);
+                    ctx.stroke();
+                }
+                
+                // Draw coins
+                coinsArray.forEach(coin => {
+                    if (!coin.collected) {
+                        ctx.fillStyle = '#FFD700';
+                        ctx.beginPath();
+                        ctx.arc(coin.x + coin.width/2, coin.y + coin.height/2, coin.width/2, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#D4AF37';
+                        ctx.beginPath();
+                        ctx.arc(coin.x + coin.width/2, coin.y + coin.height/2, coin.width/3, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#FFD700';
+                        ctx.font = 'bold 14px Arial';
+                        ctx.fillText('$', coin.x + 8, coin.y + 16);
+                    }
+                });
+                
+                // Draw obstacles
+                obstacles.forEach(obstacle => {
+                    ctx.fillStyle = '#00cc00';
+                    ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                    
+                    // Draw cactus details
+                    ctx.fillStyle = '#00aa00';
+                    if (obstacle.type === 0) {
+                        // Single cactus
+                        ctx.fillRect(obstacle.x - 5, obstacle.y + 10, 5, 10);
+                        ctx.fillRect(obstacle.x + obstacle.width, obstacle.y + 15, 5, 8);
+                    } else if (obstacle.type === 1) {
+                        // Double cactus
+                        ctx.fillRect(obstacle.x - 3, obstacle.y + 5, 5, 15);
+                        ctx.fillRect(obstacle.x + obstacle.width - 2, obstacle.y + 20, 5, 12);
+                    }
+                });
+                
+                // Draw dino (single character)
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(80, canvas.height - 140 + dinoY, 60, 100);
+                
+                // Draw dino eye
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(110, canvas.height - 110 + dinoY, 10, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#00ff00';
+                ctx.beginPath();
+                ctx.arc(112, canvas.height - 110 + dinoY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw dino legs
+                ctx.fillStyle = '#00cc00';
+                ctx.fillRect(85, canvas.height - 40 + dinoY, 20, 20);
+                ctx.fillRect(115, canvas.height - 40 + dinoY, 20, 20);
+            }
+            
+            // Update game state
+            function update() {
+                if (isGameOver || isPaused) return;
+                
+                gameFrame++;
+                
+                // Increase game speed over time
+                if (gameFrame % 500 === 0) {
+                    gameSpeed += 0.5;
+                }
+                
+                // Handle jumping
+                if (isJumping) {
+                    dinoY += jumpVelocity;
+                    jumpVelocity += gravity;
+                    
+                    // Check if landed
+                    if (dinoY >= 0) {
+                        dinoY = 0;
+                        isJumping = false;
+                        jumpVelocity = 0;
+                    }
+                }
+                
+                // Move and create obstacles
+                obstacles.forEach((obstacle, index) => {
+                    obstacle.x -= gameSpeed;
+                    
+                    // Check if passed obstacle
+                    if (!obstacle.passed && obstacle.x + obstacle.width < 80) {
+                        obstacle.passed = true;
+                    }
+                    
+                    // Remove obstacles that are off screen
+                    if (obstacle.x + obstacle.width < 0) {
+                        obstacles.splice(index, 1);
+                    }
+                    
+                    // Check collision
+                    if (
+                        80 < obstacle.x + obstacle.width &&
+                        80 + 60 > obstacle.x &&
+                        canvas.height - 140 + dinoY < obstacle.y + obstacle.height &&
+                        canvas.height - 140 + dinoY + 100 > obstacle.y
+                    ) {
+                        gameOver();
+                    }
+                });
+                
+                // Create new obstacles
+                if (gameFrame % 120 === 0) {
+                    createObstacle();
+                    createCoin();
+                }
+                
+                // Move and check coins
+                coinsArray.forEach((coin, index) => {
+                    coin.x -= gameSpeed;
+                    
+                    // Check if coin is collected
+                    if (!coin.collected &&
+                        80 < coin.x + coin.width &&
+                        80 + 60 > coin.x &&
+                        canvas.height - 140 + dinoY < coin.y + coin.height &&
+                        canvas.height - 140 + dinoY + 100 > coin.y
+                    ) {
+                        coin.collected = true;
+                        coins++;
+                        coinsDisplay.textContent = coins;
+                    }
+                    
+                    // Remove coins that are off screen or collected
+                    if (coin.x + coin.width < 0 || coin.collected) {
+                        coinsArray.splice(index, 1);
+                    }
+                });
+                
+                // Move and create clouds
+                clouds.forEach((cloud, index) => {
+                    cloud.x -= cloud.speed;
+                    
+                    // Remove clouds that are off screen
+                    if (cloud.x + cloud.width < 0) {
+                        clouds.splice(index, 1);
+                    }
+                });
+                
+                // Create new clouds
+                if (gameFrame % 100 === 0) {
+                    createCloud();
+                }
+            }
+            
+            // Game over function
+            function gameOver() {
+                isGameOver = true;
+                clearInterval(scoreInterval);
+                
+                // Update high score
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('edirearHighScore', highScore);
+                    highScoreDisplay.textContent = highScore;
+                    
+                    // Check if premium score is achieved
+                    if (score >= 562910401) {
+                        setTimeout(() => {
+                            premiumAchieved.style.display = 'block';
+                        }, 1000);
+                    }
+                }
+                
+                finalScore.textContent = score;
+                finalCoins.textContent = coins;
+                gameOverScreen.style.display = 'block';
+            }
+            
+            // Restart game
+            function restartGame() {
+                isGameOver = false;
+                isPaused = false;
+                score = 0;
+                coins = 0;
+                gameSpeed = 5;
+                gameFrame = 0;
+                dinoY = 0;
+                obstacles = [];
+                coinsArray = [];
+                clouds = [];
+                isNight = false;
+                nightOverlay.style.display = 'none';
+                moon.style.display = 'none';
+                gameOverScreen.style.display = 'none';
+                premiumAchieved.style.display = 'none';
+                scoreDisplay.textContent = score;
+                coinsDisplay.textContent = coins;
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                
+                // Restart score counter
+                clearInterval(scoreInterval);
+                scoreInterval = setInterval(() => {
+                    if (!isGameOver && !isPaused) {
+                        score++;
+                        scoreDisplay.textContent = score;
+                    }
+                }, 1000);
+            }
+            
+            // Toggle pause
+            function togglePause() {
+                if (!isGameOver) {
+                    isPaused = !isPaused;
+                    pauseBtn.innerHTML = isPaused ? 
+                        '<i class="fas fa-play"></i>' : 
+                        '<i class="fas fa-pause"></i>';
+                }
+            }
+            
+            // Show premium modal
+            function showPremiumModal() {
+                premiumModal.style.display = 'block';
+            }
+            
+            // Hide premium modal
+            function hidePremiumModal() {
+                premiumModal.style.display = 'none';
+                premiumAchieved.style.display = 'none';
+            }
+            
+            // Event listeners
+            document.addEventListener('keydown', function(e) {
+                if ((e.code === 'Space' || e.key === ' ' || e.key === 'ArrowUp') && !isGameOver && !isPaused) {
+                    jump();
+                }
+                
+                if (e.code === 'KeyP') {
+                    togglePause();
+                }
+                
+                if (e.code === 'Space' && isGameOver) {
+                    restartGame();
+                }
+            });
+            
+            document.addEventListener('click', function() {
+                if (!isGameOver && !isPaused) {
+                    jump();
+                }
+            });
+            
+            restartBtn.addEventListener('click', restartGame);
+            jumpBtn.addEventListener('click', jump);
+            pauseBtn.addEventListener('click', togglePause);
+            dollarBtn.addEventListener('click', showPremiumModal);
+            closeModal.forEach(btn => {
+                btn.addEventListener('click', hidePremiumModal);
+            });
+            
+            // Game loop
+            function gameLoop() {
+                update();
+                draw();
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // Start the game
+            restartGame();
+            gameLoop();
+        });
+    </script>
+</body>
+</html>
